@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Monitor - Alerts View</title>
+    <style>
+        :root {
+            --maroon: #801d1d;
+            --bg-light: #fdfdfd;
+            --border-color: #e0e0e0;
+            --text-main: #1a1a1a;
+            --text-secondary: #666;
+            --high-alert-bg: #fff5f5;
+            --high-alert-border: #fed7d7;
+            --medium-alert-bg: #fffcf0;
+            --medium-alert-border: #fef3c7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container { padding: 20px 40px; flex-grow: 1; }
+
+        /* Top Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background-color: var(--maroon);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card h3 { margin: 0; font-size: 0.9rem; font-weight: 400; opacity: 0.9; }
+        .card .value { font-size: 2.2rem; font-weight: bold; margin-top: 10px; }
+
+        /* Banner & Navigation */
+        .alert-banner {
+            background-color: #fff5f5;
+            border: 1px solid #ffcccc;
+            color: #b91c1c;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .nav-tabs { display: flex; gap: 10px; margin-bottom: 30px; }
+        .nav-btn {
+            padding: 8px 20px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .nav-btn.active { background-color: var(--maroon); color: white; border-color: var(--maroon); }
+
+        /* Alerts Section Container */
+        .alerts-outer-box {
+            background: white;
+            border: 1px solid #ffebeb;
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 400px;
+        }
+
+        .alerts-title {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+        }
+
+        .alerts-title::before { content: "⚠️"; margin-right: 10px; }
+
+        /* Individual Alert Cards */
+        .alert-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid transparent;
+        }
+
+        .alert-high { background-color: var(--high-alert-bg); border-color: var(--high-alert-border); }
+        .alert-medium { background-color: var(--medium-alert-bg); border-color: var(--medium-alert-border); }
+
+        .alert-content-left { display: flex; gap: 15px; }
+
+        .badge {
+            font-size: 0.65rem;
+            font-weight: bold;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 10px;
+            text-transform: uppercase;
+            height: fit-content;
+        }
+
+        .badge-high { background-color: #f56565; }
+        .badge-medium { background-color: #ed8936; }
+
+        .alert-info h4 { margin: 0; font-size: 1rem; }
+        .alert-info p { margin: 4px 0; color: var(--text-secondary); font-size: 0.85rem; }
+        .alert-info .timestamp { font-size: 0.75rem; color: #999; display: flex; align-items: center; }
+        .alert-info .msg { margin-top: 12px; color: #444; font-weight: 500; }
+
+        .alert-actions { display: flex; gap: 10px; }
+        .btn-action {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background: white;
+        }
+
+        .btn-resolve { background-color: #1a202c; color: white; border: none; }
+
+        /* Footer */
+        .footer-status {
+            background-color: #f0fff4;
+            border: 1px solid #c6f6d5;
+            margin: 20px 40px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .bottom-bar { height: 60px; background-color: var(--maroon); width: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="summary-grid">
+        <div class="card"><h3>Total Labs</h3><div class="value">6</div></div>
+        <div class="card"><h3>Normal Status</h3><div class="value">1/6</div></div>
+        <div class="card"><h3>Active Alerts</h3><div class="value" id="count-top">5</div></div>
+        <div class="card"><h3>Avg. Temperature</h3><div class="value">24.2°C</div></div>
+    </div>
+
+    <div class="alert-banner">5 active alerts requiring attention</div>
+
+    <div class="nav-tabs">
+        <button class="nav-btn" onclick="window.location.href='dashboard.html'">Live Monitor</button>
+        <button class="nav-btn" onclick="window.location.href='trends.html'">Trends</button>
+        <button class="nav-btn active" onclick="window.location.href='alerts.html'">Alerts</button>
+        <button class="nav-btn" onclick="window.location.href='settings.html'">Settings</button>
+    </div>
+
+    <div class="alerts-outer-box">
+        <div class="alerts-title">Active Alerts (<span id="count-internal">2</span>)</div>
+
+        <div class="alert-card alert-high" id="alert-1">
+            <div class="alert-content-left">
+                <div class="badge badge-high">High</div>
+                <div class="alert-info">
+                    <h4>Computer</h4>
+                    <p>Lab 2</p>
+                    <p class="timestamp">🕒 2 minutes ago</p>
+                    <p class="msg">Temperature exceeds maximum threshold<br>[27.8°C > 26°C]</p>
+                </div>
+            </div>
+            <div class="alert-actions">
+                <button class="btn-action" onclick="acknowledgeAlert('alert-1')">Acknowledge</button>
+                <button class="btn-action btn-resolve" onclick="resolveAlert('alert-1')">Resolve</button>
+            </div>
+        </div>
+
+        <div class="alert-card alert-medium" id="alert-2">
+            <div class="alert-content-left">
+                <div class="badge badge-medium">Medium</div>
+                <div class="alert-info">
+                    <h4>Computer</h4>
+                    <p>Lab 4</p>
+                    <p class="timestamp">🕒 15 minutes ago</p>
+                    <p class="msg">Temperature below minimum threshold<br>(21.5°C < 22°C)</p>
+                </div>
+            </div>
+            <div class="alert-actions">
+                <button class="btn-action" onclick="acknowledgeAlert('alert-2')">Acknowledge</button>
+                <button class="btn-action btn-resolve" onclick="resolveAlert('alert-2')">Resolve</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-status">
+        <div><span style="color:#48bb78">●</span> System Online</div>
+        <div id="update-time">Last Update: 2:34:07 PM</div>
+    </div>
+</div>
+
+<div class="bottom-bar"></div>
+
+<script>
+    function acknowledgeAlert(id) {
+        const element = document.getElementById(id);
+        if (element) {
+            // Dim the alert to show it's acknowledged
+            element.style.opacity = '0.5';
+            element.style.pointerEvents = 'none'; // Disable further interactions
+            // Change the acknowledge button text and disable it
+            const ackButton = element.querySelector('.btn-action[onclick*="acknowledgeAlert"]');
+            if (ackButton) {
+                ackButton.innerText = 'Acknowledged';
+                ackButton.disabled = true;
+                ackButton.style.backgroundColor = '#e0e0e0';
+                ackButton.style.cursor = 'default';
+            }
+        }
+    }
+
+    function resolveAlert(id) {
+        const element = document.getElementById(id);
+        if (element) {
+            // Visual feedback
+            element.style.opacity = '0';
+            element.style.transform = 'translateX(20px)';
+            element.style.transition = '0.4s ease';
+
+            setTimeout(() => {
+                element.remove();
+                updateAlertCount();
+            }, 400);
+        }
+    }
+
+    function updateAlertCount() {
+        const remaining = document.querySelectorAll('.alert-card').length;
+        document.getElementById('count-internal').innerText = remaining;
+
+        // Update top summary cards accordingly
+        const topCount = document.getElementById('count-top');
+        // Subtracting from the initial '5' alerts mentioned in your image
+        topCount.innerText = 3 + remaining;
+    }
+
+    // Refresh timestamp
+    setInterval(() => {
+        const now = new Date();
+        document.getElementById('update-time').innerText = `Last Update: ${now.toLocaleTimeString()}`;
+    }, 1000);
+</script>
+
+</body>
+</html>

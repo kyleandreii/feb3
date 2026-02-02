@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Analytics Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 1rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .section {
+            background-color: white;
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0;
+        }
+        input[type="file"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            transition: border-color 0.3s ease;
+        }
+        input[type="file"]:focus {
+            outline: none;
+            border-color: #4CAF50;
+            background-color: #fff;
+        }
+        select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            transition: border-color 0.3s ease;
+        }
+        select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            background-color: #fff;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+        button:hover {
+            background-color: #45a049;
+            transform: translateY(-1px);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .filter {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .filter .input-row {
+            justify-content: space-between;
+            align-items: center;
+        }
+        @media (max-width: 768px) {
+            .input-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter .input-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Data Analytics Dashboard</h1>
+    </header>
+    <div class="container">
+        <div class="section">
+            <h2>Data Input</h2>
+            <div class="input-group">
+                <label for="fileInput">Upload CSV File:</label>
+                <input type="file" id="fileInput" accept=".csv">
+                <button onclick="loadData()">Load Data</button>
+            </div>
+            <div class="filter">
+                <label for="filterSelect">Filter by Category:</label>
+                <select id="filterSelect">
+                    <option value="all">All</option>
+                </select>
+                <button onclick="applyFilter()">Apply Filter</button>
+            </div>
+        </div>
+        <div class="section">
+            <h2>Charts</h2>
+            <button onclick="generateCharts()">Generate Charts</button>
+            <div class="chart-container">
+                <canvas id="barChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="lineChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let data = [
+            { category: 'A', value1: 10, value2: 20, value3: 30 },
+            { category: 'B', value1: 15, value2: 25, value3: 35 },
+            { category: 'C', value1: 20, value2: 30, value3: 40 },
+            { category: 'D', value1: 25, value2: 35, value3: 45 },
+            { category: 'E', value1: 30, value2: 40, value3: 50 }
+        ];
+        let filteredData = data;
+
+        function loadData() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const csv = e.target.result;
+                    data = parseCSV(csv);
+                    updateFilters();
+                    generateCharts();
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        function parseCSV(csv) {
+            const lines = csv.split('\n');
+            const headers = lines[0].split(',');
+            const parsedData = [];
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',');
+                if (values.length === headers.length) {
+                    const obj = {};
+                    headers.forEach((header, index) => {
+                        obj[header.trim()] = values[index].trim();
+                    });
+                    parsedData.push(obj);
+                }
+            }
+            return parsedData;
+        }
+
+        function updateFilters() {
+            const filterSelect = document.getElementById('filterSelect');
+            filterSelect.innerHTML = '<option value="all">All</option>';
+            const categories = [...new Set(data.map(item => item.category || item[Object.keys(item)[0]]))];
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                filterSelect.appendChild(option);
+            });
+        }
+
+        function applyFilter() {
+            const filterValue = document.getElementById('filterSelect').value;
+            if (filterValue === 'all') {
+                filteredData = data;
+            } else {
+                filteredData = data.filter(item => item.category === filterValue || item[Object.keys(item)[0]] === filterValue);
+            }
+            generateCharts();
+        }
+
+        function generateCharts() {
+            const categories = filteredData.map(item => item.category || item[Object.keys(item)[0]]);
+            const values1 = filteredData.map(item => parseFloat(item.value1 || item[Object.keys(item)[1]] || 0));
+            const values2 = filteredData.map(item => parseFloat(item.value2 || item[Object.keys(item)[2]] || 0));
+            const values3 = filteredData.map(item => parseFloat(item.value3 || item[Object.keys(item)[3]] || 0));
+
+            // Bar Chart
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        label: 'Value 1',
+                        data: values1,
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Line Chart
+            const lineCtx = document.getElementById('lineChart').getContext('2d');
+            new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        label: 'Value 2',
+                        data: values2,
+                        borderColor: 'rgba(153, 102, 255, 1)',
+                        backgroundColor: 'rgba(153, 102, 255, 0.2)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Pie Chart
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            new Chart(pieCtx, {
+                type: 'pie',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        label: 'Value 3',
+                        data: values3,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.2)',
+                            'rgba(54, 162, 235, 0.2)',
+                            'rgba(255, 205, 86, 0.2)',
+                            'rgba(75, 192, 192, 0.2)',
+                            'rgba(153, 102, 255, 0.2)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 205, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+        }
+
+        // Initialize with sample data
+        updateFilters();
+        generateCharts();
+    </script>
+</body>
+</html>
